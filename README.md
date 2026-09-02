@@ -128,8 +128,14 @@ drift was not a genuine machine requirement.
 
 `profiles/tm-macbook-pro` uses the same macOS and application configuration,
 retaining the existing iTerm preferences. Its host overlay applies the
-TrendMiner Git identity, SSH signing key, and repository SSH key globally.
-Colima and SDKMAN are selected as independent components for this profile.
+TrendMiner Git identity, SSH signing key, and repository SSH key globally, plus
+the Ghostty font settings for this display. Colima and SDKMAN are selected as
+independent components for this profile.
+
+`component-ssh` is deliberately not selected here: `~/.ssh/config` stays a real,
+unmanaged file so the host aliases it defines cannot be broken by a restow.
+`platform-macos` still ships `~/.ssh/config.d/20-platform.conf`, which stays
+inert until that file adds `Include ~/.ssh/config.d/*`.
 
 Neovim is the primary development editor in all profiles; Vim is intentionally
 reduced to a portable, plugin-free server fallback.

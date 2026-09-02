@@ -3,7 +3,6 @@ component-shell
 component-bat
 component-git
 component-pi
-component-ssh
 component-terminfo
 component-ghostty
 component-tmux

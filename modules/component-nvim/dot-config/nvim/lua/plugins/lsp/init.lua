@@ -84,6 +84,10 @@ return {
           schemas = {
             ["https://json.schemastore.org/github-workflow.json"] = "/.github/workflows/*",
           },
+          keyOrdering = false,
+          hover = true,
+          completion = true,
+          validate = true,
         },
       },
     })

@@ -38,5 +38,6 @@
 [alias]
 	reword = commit --amend
 	ac = !git add -A && git commit
+	dhead = diff main... ':(exclude)*poetry.lock'
 [include]
 	path = ~/.config/git/host.conf
