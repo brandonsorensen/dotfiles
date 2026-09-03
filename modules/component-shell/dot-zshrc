@@ -36,8 +36,6 @@ else
 fi
 
 export PATH="$HOME/.local/bin:/usr/local/sbin:$PATH"
-export NPM_CONFIG_PREFIX="$HOME/.npm-global"
-export PATH="$HOME/.npm-global/bin:$PATH"
 
 # You may need to manually set your language environment
 if { [ "$TERM" = "screen" ] && [ -n "$TMUX" ]; } then
