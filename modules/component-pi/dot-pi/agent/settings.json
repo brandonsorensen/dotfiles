@@ -50,10 +50,11 @@
     "npm:pi-web-access",
     "npm:@tmustier/pi-usage-extension",
     "npm:pi-notify",
-    "npm:@noice-tech/pi-terminal-bell"
+    "npm:@noice-tech/pi-terminal-bell",
+    "npm:@llblab/pi-codex-usage"
   ],
   "warnings": {
     "anthropicExtraUsage": true
   },
-  "lastChangelogVersion": "0.83.0"
+  "lastChangelogVersion": "1.4.0"
 }
