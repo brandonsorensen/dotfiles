@@ -33,7 +33,7 @@ Platform modules contain settings that should apply to another machine on the
 same platform. Host modules are reserved for hardware, display topology,
 location, or source-host-specific connection behavior. For example, Terra's
 Wayland services and general Sway configuration are platform settings, while
-its DP-3 mode, Vulkan renderer, and darkman coordinates remain host settings.
+its display mode, Vulkan renderer, and darkman coordinates remain host settings.
 The personal MacBook Pro host module currently contains only SSH connection
 overrides; iTerm, yabai, skhd, and the 1Password agent configuration are
 macOS-wide. The TrendMiner MacBook host module contains its globally applied
