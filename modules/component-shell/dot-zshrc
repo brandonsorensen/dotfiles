@@ -5,10 +5,6 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-autoload -Uz compinit
-compinit
-
-
 ZSH_DISABLE_COMPFIX=true
 # Path to your oh-my-zsh installation.
 export ZSH=$HOME/.oh-my-zsh
@@ -27,9 +23,10 @@ case "$OSTYPE" in
 esac
 
 if [ "$is_mac" = true ]; then
-	export PATH="/opt/homebrew/bin/:$PATH"
-	eval "$(brew shellenv)"
-	fpath=($HOMEBREW_PREFIX/share/zsh/site-functions $fpath)
+	eval "$(/opt/homebrew/bin/brew shellenv)"
+	# brew exports FPATH; nested shells (tmux, nvim) would inherit it and
+	# invalidate oh-my-zsh's completion dump on every start.
+	typeset +x FPATH
 	plugins=(git brew tmux pip macos)
 else
 	plugins=(git tmux pip)
@@ -82,8 +79,8 @@ export FZF_DEFAULT_COMMAND='fd --type f --exclude .git --ignore-file .git/info/e
 
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 
-export PATH="$PYENV_ROOT/shims:${PATH}"
-eval "$(pyenv init -)"
+# pip installs through shims already rehash via pyenv's exec hook.
+eval "$(pyenv init - --no-rehash zsh)"
 
 alias vfzf="fzf --bind 'enter:become(nvim {})'"
 run_fzf_widget() {
