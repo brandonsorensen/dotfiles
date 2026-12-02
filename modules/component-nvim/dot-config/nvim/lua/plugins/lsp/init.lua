@@ -61,6 +61,17 @@ return {
         },
       },
     })
+    vim.lsp.config("ty", {
+      settings = {
+        ty = {
+          configuration = {
+            rules = {
+              ["unresolved-reference"] = "ignore", -- Using Ruff
+            },
+          },
+        },
+      },
+    })
     vim.lsp.config("ts_ls", {
       settings = {
         format = {
@@ -105,7 +116,7 @@ return {
       "lua_ls",
       "bashls",
       "just",
-      "basedpyright",
+      "ty",
       "ruff",
       "terraformls",
       "ts_ls",
