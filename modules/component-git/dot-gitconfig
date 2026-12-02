@@ -39,5 +39,6 @@
 	reword = commit --amend
 	ac = !git add -A && git commit
 	dhead = diff main... ':(exclude)*poetry.lock'
+	latest = for-each-ref --sort=-committerdate --count=15 refs/heads/ --format='%(committerdate:short) %(refname:short) %(subject)'
 [include]
 	path = ~/.config/git/host.conf
