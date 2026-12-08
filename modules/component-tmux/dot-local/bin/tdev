@@ -1,0 +1,110 @@
+#!/bin/sh
+set -eu
+
+usage() {
+	cat <<'EOF'
+Usage: tdev [-c WINDOW=COMMAND]... [DIRECTORY] [SESSION]
+
+Create or attach to a tmux session for DIRECTORY (default: current directory)
+with the windows edit, shell, run, and ai. SESSION defaults to the directory
+name.
+
+Windows start as plain shells unless the key tdev.<window> names a command.
+In order of precedence, commands come from -c, the repository's local git
+config, and the optional machine config ~/.config/tdev/config. An empty value
+disables a command from a lower layer. Commands only apply when the session
+is created.
+
+Options:
+  -c WINDOW=COMMAND  Set a window's command for this run (repeatable)
+  -h                 Show this help
+
+Examples:
+  tdev -c edit=nvim -c ai= ~/code/service
+  git config tdev.edit 'uv run nvim'
+
+Example ~/.config/tdev/config:
+  [tdev]
+  	edit = poetry run nvim
+  	ai = claude
+EOF
+}
+
+overrides=
+while getopts c:h opt; do
+	case "$opt" in
+	c)
+		case "$OPTARG" in
+		edit=* | shell=* | run=* | ai=*) ;;
+		*)
+			printf 'tdev: -c expects edit, shell, run, or ai: %s\n' "$OPTARG" >&2
+			exit 2
+			;;
+		esac
+		overrides="$overrides$OPTARG
+"
+		;;
+	h)
+		usage
+		exit 0
+		;;
+	*)
+		usage >&2
+		exit 2
+		;;
+	esac
+done
+shift $((OPTIND - 1))
+if [ $# -gt 2 ]; then
+	usage >&2
+	exit 2
+fi
+
+dir=$(cd "${1:-.}" && pwd)
+name=${2:-$(basename "$dir")}
+# tmux targets treat '.' and ':' as separators and a leading '$', '@', '%', or
+# '=' as an id or exact-match prefix.
+name=$(printf '%s' "$name" | sed -e 's/[.:]/_/g' -e 's/^[$@%=]/_/')
+
+config=${XDG_CONFIG_HOME:-$HOME/.config}/tdev/config
+
+window_command() {
+	if printf '%s' "$overrides" | grep -q "^$1="; then
+		printf '%s' "$overrides" | sed -n "s/^$1=//p" | tail -n 1
+		return
+	fi
+	# --local skips ~/.gitconfig, which is shared by every machine.
+	git -C "$dir" config --local --get "tdev.$1" 2>/dev/null ||
+		git config --file "$config" --get "tdev.$1" 2>/dev/null ||
+		true
+}
+
+if ! tmux has-session -t "=$name" 2>/dev/null; then
+	tmux new-session -d -s "$name" -n edit -c "$dir"
+	for window in shell run ai; do
+		tmux new-window -d -t "=$name:" -n "$window" -c "$dir"
+	done
+	# Typing into a shell keeps the window open after the program exits.
+	for window in edit shell run ai; do
+		cmd=$(window_command "$window")
+		if [ -n "$cmd" ]; then
+			tmux send-keys -t "=$name:$window" -l "$cmd"
+			tmux send-keys -t "=$name:$window" Enter
+		fi
+	done
+else
+	existing=$(tmux display-message -p -t "=$name" '#{session_path}')
+	if [ "$existing" != "$dir" ]; then
+		printf 'tdev: session %s already belongs to %s; pass a session name\n' \
+			"$name" "$existing" >&2
+		exit 1
+	fi
+	if [ -n "$overrides" ]; then
+		printf 'tdev: session %s already exists; ignoring -c\n' "$name" >&2
+	fi
+fi
+
+if [ -n "${TMUX:-}" ]; then
+	exec tmux switch-client -t "=$name"
+fi
+exec tmux attach-session -t "=$name"
