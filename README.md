@@ -49,6 +49,17 @@ The profile is applied in one Stow invocation so conflicts abort the complete
 operation. Preview before replacing links from an older layout; do not use
 `--adopt` during migration.
 
+### Clone setup
+
+Pi rewrites its linked `settings.json` with changelog bookkeeping. A Git clean
+filter (declared in `.gitattributes`) strips those keys; register it once per
+clone (requires `jq`):
+
+```bash
+git config filter.pi-settings.clean "jq --indent 2 'del(.lastChangelogVersion, .extensionChangelogVersions)'"
+git config filter.pi-settings.required true
+```
+
 ## Test with rollback protection
 
 Use the migration helper when testing the modules against the real home
