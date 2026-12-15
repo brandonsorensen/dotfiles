@@ -2,13 +2,9 @@
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-5.6-sol",
   "defaultThinkingLevel": "high",
-  "showCacheMissNotices": true,
   "enabledModels": [
-    "openai-codex/gpt-*",
-    "openai/gpt-*",
-    "anthropic/claude-*",
-    "openrouter/deepseek/*",
-    "ollama/gpt-oss:20b"
+    "openai-codex/gpt-5.6-*",
+    "openrouter/deepseek/*v4*"
   ],
   "theme": "light/dark",
   "quietStartup": true,
@@ -16,7 +12,7 @@
   "defaultProjectTrust": "ask",
   "doubleEscapeAction": "tree",
   "treeFilterMode": "default",
-  "hideThinkingBlock": false,
+  "hideThinkingBlock": true,
   "enableInstallTelemetry": false,
   "compaction": {
     "enabled": true,
@@ -42,19 +38,24 @@
   },
   "packages": [
     "npm:pi-diet-ripgrep",
-    "npm:@mjakl/pi-kagi-api",
     "npm:pi-lens",
     "npm:pi-vim",
     "npm:@juicesharp/rpiv-todo",
-    "npm:@plannotator/pi-extension",
     "npm:pi-web-access",
     "npm:@tmustier/pi-usage-extension",
     "npm:pi-notify",
     "npm:@noice-tech/pi-terminal-bell",
-    "npm:@llblab/pi-codex-usage"
+    "npm:@llblab/pi-codex-usage",
+    "npm:@juicesharp/rpiv-ask-user-question"
   ],
   "warnings": {
     "anthropicExtraUsage": true
   },
-  "lastChangelogVersion": "1.4.0"
+  "lastChangelogVersion": "1.4.0",
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  }
 }
