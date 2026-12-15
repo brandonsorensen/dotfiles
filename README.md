@@ -60,6 +60,10 @@ git config filter.pi-settings.clean "jq --indent 2 'del(.lastChangelogVersion, .
 git config filter.pi-settings.required true
 ```
 
+Pi's `~/.pi/agent/models.json` is deliberately unmanaged: custom providers and
+local endpoints are machine-local, so each machine keeps a real file (or none,
+using Pi's built-in providers).
+
 ## Test with rollback protection
 
 Use the migration helper when testing the modules against the real home
