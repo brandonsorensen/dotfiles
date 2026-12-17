@@ -18,9 +18,10 @@ secondary copies elsewhere.
 Use visible `dot-` names for paths that become dotfiles. The deployment script
 always passes Stow's `--dotfiles` and `--no-folding` options.
 
-The `refactor/stow-machine-profiles` branch contains `macbook-pro`,
-`tm-macbook-pro`, and `terra` profiles. Existing machine branches must remain
-unchanged until their profiles have been migrated and verified.
+`master` is the only active branch and contains the `macbook-pro`,
+`tm-macbook-pro`, and `terra` profiles. The legacy per-machine branches
+(`macbook-pro`, `terra`, `work`) must remain unchanged until their machines have
+been migrated and verified, after which they can be retired.
 
 ## Deployment safety
 

@@ -4,9 +4,10 @@ Multi-platform configuration managed as composable GNU Stow modules.
 Independently selectable components plus platform and host overlays coexist on
 one branch; profiles select the modules deployed to each machine.
 
-This branch contains complete profiles for `macbook-pro`, the TrendMiner
-`tm-macbook-pro`, and the Linux/Wayland workstation `terra`. Existing machine
-branches remain unchanged while the layout is evaluated.
+`master` contains complete profiles for `macbook-pro`, the TrendMiner
+`tm-macbook-pro`, and the Linux/Wayland workstation `terra`. The legacy
+per-machine branches (`macbook-pro`, `terra`, `work`) are kept unchanged until
+each machine has been migrated.
 
 ## Structure
 
@@ -69,8 +70,8 @@ using Pi's built-in providers).
 Use the migration helper when testing the modules against the real home
 directory:
 
-Run migration from the new branch in a permanent checkout while the legacy
-checkout still exists. Do not switch the legacy checkout first: doing so makes
+Run migration from a permanent checkout of `master` while the legacy checkout
+still exists. Do not switch the legacy checkout first: doing so makes
 its home-directory links broken before they can be recorded.
 
 ```bash

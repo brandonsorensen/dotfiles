@@ -118,8 +118,8 @@ documentation, and package-manager inputs such as `bootstrap/macos/Brewfile`.
 ## Migrating an existing checkout
 
 Existing links created by older manual or ad-hoc Stow commands are not owned by
-these modules. Keep the legacy checkout intact and run migration from the new
-branch in a separate permanent checkout; switching the legacy checkout first
+these modules. Keep the legacy checkout intact and run migration from a separate
+permanent checkout of `master`; switching the legacy checkout first
 would make its links broken before the helper can record them. Use the
 rollback-aware helper instead of removing them manually:
 
