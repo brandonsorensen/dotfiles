@@ -53,11 +53,12 @@ operation. Preview before replacing links from an older layout; do not use
 ### Clone setup
 
 Pi rewrites its linked `settings.json` with changelog bookkeeping. A Git clean
-filter (declared in `.gitattributes`) strips those keys; register it once per
-clone (requires `jq`):
+filter (declared in `.gitattributes`) strips those keys on staging. Register
+it once per clone (requires `jq`), with a pass-through filter for checkout:
 
 ```bash
 git config filter.pi-settings.clean "jq --indent 2 'del(.lastChangelogVersion, .extensionChangelogVersions)'"
+git config filter.pi-settings.smudge cat
 git config filter.pi-settings.required true
 ```
 
