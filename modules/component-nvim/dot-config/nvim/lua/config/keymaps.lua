@@ -37,6 +37,37 @@ map("n", "<leader>cp", function()
   vim.fn.setreg("+", vim.fn.expand("%:p"))
 end, { desc = "Copy buffer path to system clipboard" })
 
+map("x", "<leader>cp", function()
+  local mode = vim.fn.mode()
+  if mode ~= "v" and mode ~= "V" then
+    vim.notify("Select a snippet characterwise or linewise", vim.log.levels.WARN)
+    return
+  end
+
+  local path = vim.fn.expand("%:p")
+  if path == "" or vim.bo.buftype ~= "" then
+    vim.notify("Cannot copy a snippet reference without a file path", vim.log.levels.WARN)
+    return
+  end
+
+  local anchor, cursor = vim.fn.getpos("v"), vim.fn.getpos(".")
+  local lines = vim.fn.getregion(anchor, cursor, { type = mode })
+  local first = math.min(anchor[2], cursor[2])
+  local last = first + #lines - 1
+  local location = path .. ":" .. first .. (last > first and ("-" .. last) or "")
+
+  local snippet = table.concat(lines, "\n")
+  local fence_length = 3
+  for run in snippet:gmatch("`+") do
+    fence_length = math.max(fence_length, #run + 1)
+  end
+  local fence = string.rep("`", fence_length)
+  local text = table.concat({ "Source: `" .. location .. "`", "", fence .. vim.bo.filetype, snippet, fence }, "\n")
+
+  vim.fn.setreg("+", text)
+  vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
+end, { desc = "Copy snippet and file reference to system clipboard" })
+
 -- lsp mappings
 -- move them to LSP module?
 map("n", "gd", function()
