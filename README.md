@@ -4,10 +4,10 @@ Multi-platform configuration managed as composable GNU Stow modules.
 Independently selectable components plus platform and host overlays coexist on
 one branch; profiles select the modules deployed to each machine.
 
-`master` contains complete profiles for `macbook-pro`, the TrendMiner
-`tm-macbook-pro`, and the Linux/Wayland workstation `terra`. The legacy
-per-machine branches (`macbook-pro`, `terra`, `work`) are kept unchanged until
-each machine has been migrated.
+`master` contains complete profiles for `macbook-pro`, the headless Mac Mini
+`mini`, the TrendMiner `tm-macbook-pro`, and the Linux/Wayland workstation
+`terra`. The legacy per-machine branches (`macbook-pro`, `terra`, `work`) are
+kept unchanged until each machine has been migrated.
 
 ## Structure
 
@@ -35,8 +35,8 @@ GNU Stow 2.4 or newer is recommended:
 ./scripts/stow-profile terra
 ```
 
-Replace `terra` with `macbook-pro` or `tm-macbook-pro` on the corresponding
-Mac. The script records the applied module list under
+Replace `terra` with `macbook-pro`, `mini`, or `tm-macbook-pro` on the
+corresponding Mac. The script records the applied module list under
 `~/.local/state/dotfiles-profiles/`. On the next run it
 unstows modules removed from the profile before restowing the selected set.
 
@@ -152,6 +152,13 @@ independent components for this profile.
 unmanaged file so the host aliases it defines cannot be broken by a restow.
 `platform-macos` still ships `~/.ssh/config.d/20-platform.conf`, which stays
 inert until that file adds `Include ~/.ssh/config.d/*`.
+
+## mini profile
+
+`profiles/mini` uses the personal macOS components without requiring GUI apps
+in headless sessions. Its host overlay uses a local SSH key for `terra` rather
+than the platform's default 1Password SSH agent. The macOS shell overlay adds
+Homebrew to the PATH in noninteractive shells, including remote SSH commands.
 
 Neovim is the primary development editor in all profiles; Vim is intentionally
 reduced to a portable, plugin-free server fallback.

@@ -1,0 +1,3 @@
+# Legacy managed paths intentionally absent from the new profile.
+.vim
+.config/nvim/init.draft.lua

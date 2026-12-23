@@ -64,7 +64,8 @@ Preview, apply, or remove a profile with:
 ./scripts/stow-profile --delete tm-macbook-pro
 ```
 
-Available complete profiles are `macbook-pro`, `tm-macbook-pro`, and `terra`.
+Available complete profiles are `macbook-pro`, `mini`, `tm-macbook-pro`, and
+`terra`.
 
 The script invokes Stow once for the complete package list, using `modules/` as
 the Stow directory and `$HOME` as the target. It passes `--dotfiles` for visible
@@ -99,9 +100,10 @@ Prefer native include mechanisms when only part of an application differs.
 `component-ghostty` loads optional `platform.conf` and `host.conf` files, while
 `component-tmux` loads optional tmux overlays before TPM initialization. Git
 optionally includes `~/.config/git/host.conf`, and the shell loads component
-fragments from `~/.config/zsh/conf.d/`. Sway's Linux platform config similarly
-includes `~/.config/sway/host.d/*`. This keeps one reusable primary
-configuration without sacrificing narrowly scoped overrides.
+fragments from `~/.config/zsh/conf.d/`. The macOS overlay provides an optional
+`~/.config/zsh/platform-env.zsh` loaded by `.zshenv`. Sway's Linux platform
+config similarly includes `~/.config/sway/host.d/*`. This keeps one reusable
+primary configuration without sacrificing narrowly scoped overrides.
 
 Pi settings are user-level component configuration rather than platform state.
 The canonical settings use OpenAI Codex with `gpt-5.6-sol`, retain `pi-vim`,
