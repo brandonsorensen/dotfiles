@@ -6,6 +6,7 @@ component-pi
 component-ssh
 component-terminfo
 component-ghostty
+component-rex
 component-tmux
 component-vim
 component-nvim
