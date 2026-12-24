@@ -12,7 +12,7 @@
   "defaultProjectTrust": "ask",
   "doubleEscapeAction": "tree",
   "treeFilterMode": "default",
-  "hideThinkingBlock": true,
+  "hideThinkingBlock": false,
   "enableInstallTelemetry": false,
   "compaction": {
     "enabled": true,
