@@ -10,6 +10,26 @@ local function terminal_cwd(ctx)
   return cwd
 end
 
+rex.action({
+  name = "lazygit",
+  title = "Open Lazygit",
+  run = function(ctx)
+    local cwd = terminal_cwd(ctx)
+    local layout = rex.layout.block({
+      flavor = "com.superlogical.terminal.shell",
+      -- Load the interactive shell's PATH so Homebrew tools are available.
+      options = { command = { "lazygit" }, cwd = cwd, interactive = true },
+    })
+    return assert(rex.session.new_layer({
+      layout = layout,
+      bounds = { 0.075, 0.075, 0.85, 0.85 },
+      focus = true,
+    }))
+  end,
+})
+rex.bind("ctrl+a>g", "lazygit")
+rex.bind("cmd+shift+i", "lazygit")
+
 -- The Lua block API is experimental; keep this config usable on Stable.
 if rex.plugin then
   local git_inspector = "local.git.inspector"

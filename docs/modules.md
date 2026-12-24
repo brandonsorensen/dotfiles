@@ -49,6 +49,12 @@ profile to be applied in one transaction.
 servers. It uses no downloaded plugins or external executables. Neovim remains
 the full-featured development editor in `component-nvim`.
 
+`component-rex` includes an experimental **Git Inspector** block (Rex Server
+`1.1.0-preview.4` or later) for the focused pane's working directory. Toggle it
+with `Cmd+I`; open Lazygit with `Cmd+Shift+I`. In the inspector, `s` stages or
+unstages a file, hunk, or `v`-selected lines, `Enter` opens the full diff, and
+`c` runs `git commit` in a terminal.
+
 ## Profiles
 
 Files in `profiles/` list the modules selected for a machine, one per line.
