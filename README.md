@@ -6,8 +6,8 @@ one branch; profiles select the modules deployed to each machine.
 
 `master` contains complete profiles for `macbook-pro`, the headless Mac Mini
 `mini`, the TrendMiner `tm-macbook-pro`, and the Linux/Wayland workstation
-`terra`. The legacy per-machine branches (`macbook-pro`, `terra`, `work`) are
-kept unchanged until each machine has been migrated.
+`terra`. The legacy per-machine branches are retired and preserved as the
+`archive/macbook-pro`, `archive/terra`, and `archive/work` tags.
 
 ## Structure
 

@@ -19,9 +19,11 @@ Use visible `dot-` names for paths that become dotfiles. The deployment script
 always passes Stow's `--dotfiles` and `--no-folding` options.
 
 `master` is the only active branch and contains the `macbook-pro`, `mini`,
-`tm-macbook-pro`, and `terra` profiles. The legacy per-machine branches
-(`macbook-pro`, `terra`, `work`) must remain unchanged until their machines have
-been migrated and verified, after which they can be retired.
+`tm-macbook-pro`, and `terra` profiles. The legacy per-machine branches are
+retired and preserved as the `archive/macbook-pro`, `archive/terra`, and
+`archive/work` tags. The MacBook Pro has been migrated; `mini`,
+`tm-macbook-pro`, and `terra` still need migration from their existing
+checkouts.
 
 ## Deployment safety
 
