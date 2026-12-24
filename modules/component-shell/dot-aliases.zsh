@@ -28,6 +28,9 @@ cpwd() {
     fi
 }
 
+# Copy the last command to the clipboard (newlines become a literal \n).
+alias clast='fc -ln -1 | pbcopy'
+
 alias gs='git switch'
 alias co='git checkout'
 alias lg='lazygit'
