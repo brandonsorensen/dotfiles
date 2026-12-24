@@ -3,6 +3,46 @@ local rex = rex
 
 rex.bind("ctrl+a>ctrl+a", "pane.send_key", { key = "ctrl+a" })
 
+local function session_blocks(session_id)
+  local args = { session_id = session_id }
+  local result = rex.session.list_blocks(args)
+  -- A client may not have attached to this session yet.
+  if not result and rex.session.attach(args) then
+    result = rex.session.list_blocks(args)
+  end
+  return result and result.blocks or {}
+end
+
+local attention = { blocked = true, done = true, error = true }
+rex.action({
+  name = "jump_latest_activity",
+  title = "Jump to Latest Activity",
+  run = function(ctx)
+    local latest, target, window_id
+    for _, session in ipairs(assert(rex.call("session.list")).sessions or {}) do
+      for _, block in ipairs(session_blocks(session.session_id)) do
+        if block.window_id and block.block_id ~= ctx.block_id and block.creator_name == "com.superlogical.terminal" then
+          local pane = { session_id = session.session_id, block_id = block.block_id }
+          local status = rex.block.call(block.creator_name, "program_status", pane)
+          for _, record in ipairs(status and status.records or {}) do
+            -- All timestamps come from this server. Drop Z so fractional seconds sort correctly.
+            local updated = record.updated_at:gsub("Z$", "")
+            if attention[record.state] and (not latest or updated > latest) then
+              latest, target, window_id = updated, pane, block.window_id
+            end
+          end
+        end
+      end
+    end
+    if not target then error("No other pane is blocked, done, or in error.", 0) end
+    assert(rex.session.focus_block(target))
+    if target.session_id ~= ctx.session_id then
+      rex.client.queue("session.select", { session_id = target.session_id, window_id = window_id })
+    end
+  end,
+})
+rex.bind("cmd+j", "jump_latest_activity")
+
 local function terminal_cwd(ctx)
   local process = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
   local cwd = process and ((process.foreground or {}).cwd or (process.child or {}).cwd)
