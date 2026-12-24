@@ -70,6 +70,30 @@ rex.action({
 rex.bind("ctrl+a>g", "lazygit")
 rex.bind("cmd+shift+i", "lazygit")
 
+rex.action({
+  name = "project_session",
+  title = "Open Project Session",
+  run = function(ctx)
+    local home = os.getenv("HOME")
+    -- The server's PATH may lack Homebrew (jq) and Rex's own CLI.
+    local path = table.concat({
+      os.getenv("PATH") or "/usr/bin:/bin",
+      "/opt/homebrew/bin",
+      "/usr/local/bin",
+      home .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS",
+    }, ":")
+    local result, err = rex.exec(
+      { home .. "/.local/bin/rdev", "-p", terminal_cwd(ctx) },
+      { env = { PATH = path }, timeout = 25 }
+    )
+    if not result then error(err, 0) end
+    if not result.ok then error(result.stderr ~= "" and result.stderr or "rdev failed or timed out.", 0) end
+    -- Queued by the app that ran the action, so this doesn't need Remote Control.
+    rex.client.queue("session.select", { session_id = (result.stdout:gsub("%s+$", "")) })
+  end,
+})
+rex.bind("ctrl+a>p", "project_session")
+
 -- The Lua block API is experimental; keep this config usable on Stable.
 if rex.plugin then
   local git_inspector = "local.git.inspector"

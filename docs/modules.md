@@ -55,6 +55,14 @@ with `Cmd+I`; open Lazygit with `Cmd+Shift+I`. In the inspector, `s` stages or
 unstages a file, hunk, or `v`-selected lines, `Enter` opens the full diff, and
 `c` runs `git commit` in a terminal.
 
+`rdev` is the Rex counterpart of `tdev` in `component-tmux`: it creates or
+switches to a project session with `edit`, `shell`, `run`, and `ai` windows. Both
+read window commands from the `tdev.<window>` Git config keys and
+`~/.config/tdev/config`. `rdev` requires `jq`. From the command line it can only
+switch the app when Remote Control is on; otherwise, select the session in Rex.
+`Ctrl+A`, then `P` opens the focused terminal's directory with `rdev` and
+switches to it without Remote Control.
+
 ## Profiles
 
 Files in `profiles/` list the modules selected for a machine, one per line.

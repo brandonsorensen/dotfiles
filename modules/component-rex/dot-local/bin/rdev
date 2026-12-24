@@ -1,0 +1,147 @@
+#!/bin/sh
+set -eu
+
+usage() {
+	cat <<'EOF'
+Usage: rdev [-p] [-c WINDOW=COMMAND]... [DIRECTORY] [SESSION]
+
+Create or switch to a Rex session for DIRECTORY (default: current directory)
+with the windows edit, shell, run, and ai. SESSION defaults to the directory
+name.
+
+Windows start as plain shells unless the key tdev.<window> names a command.
+The settings are shared with tdev. In order of precedence, commands come from
+-c, the repository's local git config, and the optional machine config
+~/.config/tdev/config. An empty value disables a command from a lower layer.
+Commands only apply when the session is created.
+
+Rex only lets the command line switch the app's session when Remote Control is
+on. Otherwise, select the session in the app, or use the project_session action
+in init.lua, which doesn't need it. If several apps are connected, set
+REX_CLIENT to choose one.
+
+Options:
+  -c WINDOW=COMMAND  Set a window's command for this run (repeatable)
+  -p                 Print the session ID instead of switching to it
+  -h                 Show this help
+
+Examples:
+  rdev -c edit=nvim -c ai= ~/code/service
+  git config tdev.edit 'uv run nvim'
+EOF
+}
+
+overrides=
+print_id=
+while getopts c:ph opt; do
+	case "$opt" in
+	c)
+		case "$OPTARG" in
+		edit=* | shell=* | run=* | ai=*) ;;
+		*)
+			printf 'rdev: -c expects edit, shell, run, or ai: %s\n' "$OPTARG" >&2
+			exit 2
+			;;
+		esac
+		overrides="$overrides$OPTARG
+"
+		;;
+	p) print_id=1 ;;
+	h)
+		usage
+		exit 0
+		;;
+	*)
+		usage >&2
+		exit 2
+		;;
+	esac
+done
+shift $((OPTIND - 1))
+if [ $# -gt 2 ]; then
+	usage >&2
+	exit 2
+fi
+
+for tool in rex jq; do
+	if ! command -v "$tool" >/dev/null 2>&1; then
+		printf 'rdev: %s is required\n' "$tool" >&2
+		exit 1
+	fi
+done
+
+dir=$(cd "${1:-.}" && pwd)
+name=${2:-$(basename "$dir")}
+
+config=${XDG_CONFIG_HOME:-$HOME/.config}/tdev/config
+# Rex doesn't record a session's directory, so keep "ID<TAB>name<TAB>directory".
+state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/rdev
+state=$state_dir/sessions
+key=$(printf '%s\t%s' "$name" "$dir")
+
+window_command() {
+	if printf '%s' "$overrides" | grep -q "^$1="; then
+		printf '%s' "$overrides" | sed -n "s/^$1=//p" | tail -n 1
+		return
+	fi
+	# --local skips ~/.gitconfig, which is shared by every machine.
+	git -C "$dir" config --local --get "tdev.$1" 2>/dev/null ||
+		git config --file "$config" --get "tdev.$1" 2>/dev/null ||
+		true
+}
+
+# Typing into a shell keeps the window open after the program exits.
+start_command() {
+	cmd=$(window_command "$1")
+	if [ -n "$cmd" ]; then
+		rex send --submit -s "$sid" -b "$2" "$cmd"
+	fi
+}
+
+sessions=$(rex ls --json)
+sid=
+if [ -f "$state" ]; then
+	sid=$(key=$key awk '
+		substr($0, index($0, "\t") + 1) == ENVIRON["key"] {
+			id = substr($0, 1, index($0, "\t") - 1)
+		}
+		END { print id }' "$state")
+fi
+if [ -n "$sid" ] && ! printf '%s' "$sessions" |
+	jq -e --arg id "$sid" 'any(.sessions[]?; .session_id == $id)' >/dev/null; then
+	sid=
+fi
+
+if [ -z "$sid" ]; then
+	if printf '%s' "$sessions" |
+		jq -e --arg name "$name" 'any(.sessions[]?; .label == $name)' >/dev/null; then
+		printf 'rdev: session %s already exists but is not for %s; pass a session name\n' \
+			"$name" "$dir" >&2
+		exit 1
+	fi
+
+	mkdir -p "$state_dir"
+	created=$(rex new "$name" -c "$dir" --window edit --json)
+	sid=$(printf '%s' "$created" | jq -er '.session_id')
+	# Don't leave a partial session behind if a later step fails.
+	trap 'rex kill "$sid" >/dev/null 2>&1 || true' EXIT
+	trap 'exit 1' HUP INT TERM
+
+	start_command edit \
+		"$(printf '%s' "$created" | jq -er '.initial_windows[0].block_ids[0]')"
+	for window in shell run ai; do
+		created=$(rex window new "$window" -s "$sid" -c "$dir" --focus=false --json)
+		start_command "$window" "$(printf '%s' "$created" | jq -er '.block_ids[0]')"
+	done
+
+	printf '%s\t%s\n' "$sid" "$key" >>"$state"
+	trap - EXIT HUP INT TERM
+elif [ -n "$overrides" ]; then
+	printf 'rdev: session %s already exists; ignoring -c\n' "$name" >&2
+fi
+
+if [ -n "$print_id" ]; then
+	printf '%s\n' "$sid"
+elif ! rex 'do' session.select session_id="$sid" >/dev/null 2>&1; then
+	printf 'rdev: session %s is ready; select it in Rex\n' "$name"
+fi
